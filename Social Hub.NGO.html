@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Social Hub.NGO</title>
+<meta name="claude:search" content="A demo mobile app for social welfare work with sample data. People browse NGOs and campaigns, record donation pledges, sign up to volunteer and request help, in English or Tamil, with light and dark modes. Navy, emerald and gold design.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#142B4A;--mut:#5b6b82;--line:#e3e9f1;--navy:#142B4A;--green:#10B981;--gold:#F5B942;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a2d;--card:#16263f;--ink:#eef3fa;--mut:#9fb0c8;--line:#27395a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1a2d;--card:#16263f;--ink:#eef3fa;--mut:#9fb0c8;--line:#27395a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,'Noto Sans Tamil',sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 96px}
+h1{font-size:24px;line-height:1.3;margin:0}h2{font-size:17px;margin:24px 0 8px}p{margin:4px 0}small{color:var(--mut)}
+.hero{background:var(--navy);color:#fff;border-radius:24px 24px 24px 4px;padding:20px;border-bottom:4px solid var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}b.n{display:block;font-size:22px}
+button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:10px 12px}
+input,select,textarea{width:100%;background:var(--card);color:var(--ink);margin:4px 0 10px}
+button{background:var(--card);color:var(--ink);cursor:pointer}button.p{background:var(--green);border-color:var(--green);color:#06291d;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.bar{height:8px;background:var(--line);border-radius:8px;margin:8px 0}.bar i{display:block;height:100%;background:var(--green);border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;font-size:12px;padding:10px 2px;background:none;color:var(--mut)}nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--green)}
+#msg{position:fixed;bottom:80px;left:16px;right:16px;max-width:528px;margin:auto;background:var(--navy);color:#fff;padding:12px;border-radius:12px;border:1px solid var(--gold)}#msg:empty{display:none}
+</style></head><body><main id="app"></main><div id="msg" role="status"></div><nav id="nav"></nav>
+<script>
+const KEY='shn1',seed={lang:'en',role:'Donor',theme:'',name:'',vol:false,applied:[],pledges:[],requests:[],
+ngos:[{n:'Little Lamps Trust',c:'Education',l:'Madurai',ok:true},{n:'Annam Sharing Network',c:'Food',l:'Tiruchirappalli',ok:true},{n:'Anbu Elders Home',c:'Elderly care',l:'Pudukkottai',ok:true},{n:'Green Hands Collective',c:'Volunteering',l:'Thanjavur',ok:false}],
+camps:[{t:'School kits for 200 children',c:'Education',l:'Madurai',goal:100000,got:64000},{t:'Weekend meal drive',c:'Food',l:'Tiruchirappalli',goal:50000,got:41000},{t:'Medicines for elders',c:'Elderly care',l:'Pudukkottai',goal:75000,got:22500}]};
+let S=seed;try{S={...seed,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+let tab='Home',cat='All';
+const ta={Home:'முகப்பு',Explore:'தேடு',Donate:'நன்கொடை',Volunteer:'தன்னார்வம்',Profile:'சுயவிவரம்','Request help':'உதவி கோருக','Donate now':'நன்கொடை அளிக்க','Become a volunteer':'தன்னார்வலராகுங்கள்','Find NGOs':'தொண்டு நிறுவனங்கள்','Active campaigns':'நடப்பு இயக்கங்கள்','Connecting Hearts. Empowering Lives.':'இதயங்களை இணைப்போம். வாழ்வுகளை உயர்த்துவோம்.'};
+const t=s=>S.lang=='ta'&&ta[s]||s,$=id=>document.getElementById(id),rs=n=>'₹'+n.toLocaleString('en-IN');
+const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(label,act,p)=>`<button class="${p?'p':''}" data-a="${act}">${t(label)}</button>`;
+const opts=a=>a.map(x=>`<option>${e(x)}</option>`).join('');
+const cats=['Education','Food','Elderly care','Volunteering'];
+const camp=(c,i)=>`<div class="card"><b>${e(c.t)}</b><br><small>${c.c}, ${e(c.l)}</small><div class="bar"><i style="width:${Math.min(100,c.got/c.goal*100)}%"></i></div><p>${rs(c.got)} of ${rs(c.goal)} (sample)</p>${btn('Donate now','give:'+i,1)}</div>`;
+const tasks=['Teach weekend maths, Madurai','Deliver food packets, Tiruchirappalli','Visit elders, Pudukkottai'];
+let pick=0;
+const views={
+Home:()=>`<div class="hero"><h1>${t('Connecting Hearts. Empowering Lives.')}</h1><p>Social Hub.NGO${S.name?', welcome '+e(S.name):''}</p></div>
+<div class="row" style="margin-top:12px">${btn('Donate now','go:Donate',1)}${btn('Become a volunteer','go:Volunteer')}${btn('Find NGOs','go:Explore')}${btn('Request help','go:Help')}</div>
+<h2>Impact so far (sample data)</h2><div class="grid">${[['Verified NGOs',S.ngos.filter(n=>n.ok).length],['Active volunteers',128+(S.vol?1:0)],['Raised',rs(S.camps.reduce((a,c)=>a+c.got,0))],['People helped','1,450']].map(x=>`<div class="card"><b class="n">${x[1]}</b><small>${x[0]}</small></div>`).join('')}</div>
+<h2>${t('Active campaigns')}</h2>${S.camps.map(camp).join('')}`,
+Explore:()=>`<h1>${t('Find NGOs')}</h1><div class="row" style="margin-top:10px">${['All',...cats].map(c=>btn(c,'cat:'+c,c==cat)).join('')}</div>${S.ngos.filter(n=>n.ok&&(cat=='All'||n.c==cat)).map(n=>`<div class="card"><b>${e(n.n)}</b><br><small>${n.c}, ${e(n.l)}. Verified (sample)</small></div>`).join('')||'<div class="card">No verified NGOs in this category yet. Choose another one.</div>'}`,
+Donate:()=>`<h1>${t('Donate')}</h1><p><small>Demo only. No money is collected, and pledges stay “payment pending”.</small></p><div class="card"><label>Campaign<select id="dc">${S.camps.map((c,i)=>`<option value="${i}" ${i==pick?'selected':''}>${e(c.t)}</option>`).join('')}</select></label><label>Amount (₹)<input id="da" type="number" min="1" value="500"></label><label>Frequency<select id="df">${opts(['One time','Monthly'])}</select></label><label><input id="an" type="checkbox" style="width:auto"> Give anonymously</label><br>${btn('Record pledge','pledge',1)}</div><h2>Your pledges</h2>${S.pledges.map(p=>`<div class="card"><b>${rs(p.a)}</b>, ${p.f}<br>${e(p.t)}<br><small>${p.who}. Payment pending</small></div>`).join('')||'<p>No pledges yet. Record one above.</p>'}`,
+Volunteer:()=>`<h1>${t('Volunteer')}</h1>${S.vol?`<p>You’re registered. Applications: ${S.applied.length}</p>${tasks.map((x,i)=>`<div class="card">${x}<br>${S.applied.includes(i)?btn('Withdraw application','app:'+i):btn('Apply','app:'+i,1)}</div>`).join('')}`:`<div class="card"><label>Your name<input id="vn" value="${e(S.name)}"></label><label>Skills<input id="vs" placeholder="Teaching, driving"></label><label>Available<select id="va">${opts(['Weekends','Weekdays','Evenings'])}</select></label>${btn('Register as volunteer','reg',1)}</div>`}`,
+Help:()=>`<h1>${t('Request help')}</h1><p><small>This demo saves requests on this device only and sends them to no one. In an emergency in India, call 112.</small></p><div class="card"><label>Kind of help<select id="hc">${opts(['Food','Education','Elderly care'])}</select></label><label>What do you need?<textarea id="hd" rows="3"></textarea></label>${btn('Save request','help',1)}</div>${S.requests.map(r=>`<div class="card"><b>${r.c}</b><p>${e(r.d)}</p><small>Saved on this device</small></div>`).join('')}`,
+Profile:()=>`<h1>${t('Profile')}</h1><div class="card"><label>Preview as<select id="role">${['Donor','Volunteer','NGO','Admin'].map(r=>`<option ${r==S.role?'selected':''}>${r}</option>`).join('')}</select></label><div class="row">${btn(S.lang=='en'?'தமிழ்':'English','lang')}${btn('Light or dark','theme')}${btn('Delete my demo data','wipe')}</div></div>
+${S.role=='Admin'?'<h2>NGO approvals</h2>'+(S.ngos.map((n,i)=>n.ok?'':`<div class="card">${e(n.n)}, ${e(n.l)}<div class="row">${btn('Approve','ok:'+i,1)}${btn('Reject','no:'+i)}</div></div>`).join('')||'<p>Nothing waiting for review.</p>'):''}
+${S.role=='NGO'?`<h2>Add your NGO</h2><div class="card"><label>Name<input id="nn"></label><label>Town<input id="nl"></label><label>Category<select id="nc">${opts(cats)}</select></label>${btn('Send for approval','ngo',1)}</div><h2>Create a campaign</h2><div class="card"><label>Title<input id="ct"></label><label>Target (₹)<input id="cg" type="number"></label>${btn('Create campaign','camp',1)}</div>`:''}
+${S.role=='Volunteer'?'<h2>Your activity</h2><div class="card">Applications: '+S.applied.length+'</div>':''}${S.role=='Donor'?'<h2>Your giving</h2><div class="card">Pledges recorded: '+S.pledges.length+'</div>':''}`};
+let timer;
+function say(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3000)}
+function draw(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}
+S.theme?document.documentElement.dataset.theme=S.theme:delete document.documentElement.dataset.theme;
+$('app').innerHTML=views[tab]();
+$('nav').innerHTML=['Home','Explore','Donate','Volunteer','Profile'].map(n=>`<button data-a="go:${n}" ${n==tab?'aria-current="page"':''}>${t(n)}</button>`).join('')}
+const val=id=>$(id).value.trim();
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':'),i=+x;
+if(a=='go'){tab=x;scrollTo(0,0)}
+if(a=='give'){pick=i;tab='Donate';scrollTo(0,0)}
+if(a=='cat')cat=x;
+if(a=='pledge'){const n=+val('da');if(!(n>=1))return say('Enter an amount of ₹1 or more.');S.pledges.unshift({a:n,f:val('df'),t:S.camps[+val('dc')].t,who:$('an').checked?'Anonymous':S.name||'You'});say('Pledge recorded. Payment pending.')}
+if(a=='reg'){if(!val('vn'))return say('Enter your name.');S.name=val('vn');S.vol=true;say('Registered as a volunteer.')}
+if(a=='app')S.applied=S.applied.includes(i)?S.applied.filter(k=>k!=i):[...S.applied,i];
+if(a=='help'){if(!val('hd'))return say('Describe what you need.');S.requests.unshift({c:val('hc'),d:val('hd')});say('Request saved.')}
+if(a=='lang')S.lang=S.lang=='en'?'ta':'en';
+if(a=='theme')S.theme=(S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark'?'light':'dark';
+if(a=='wipe'){S=JSON.parse(JSON.stringify(fresh));say('Demo data deleted.')}
+if(a=='ok'){S.ngos[i].ok=true;say('NGO approved.')}
+if(a=='no'){S.ngos.splice(i,1);say('NGO rejected.')}
+if(a=='ngo'){if(!val('nn')||!val('nl'))return say('Enter a name and town.');S.ngos.push({n:val('nn'),l:val('nl'),c:val('nc'),ok:false});say('Sent for approval. Preview as Admin to review it.')}
+if(a=='camp'){if(!val('ct')||!(+val('cg')>0))return say('Enter a title and target.');S.camps.push({t:val('ct'),c:'Community',l:'Tamil Nadu',goal:+val('cg'),got:0});say('Campaign created.')}
+draw()});
+document.addEventListener('change',ev=>{if(ev.target.id=='role'){S.role=ev.target.value;draw()}if(ev.target.id=='dc')pick=+ev.target.value});
+const fresh=JSON.parse(JSON.stringify({...seed,ngos:seed.ngos.map(n=>({...n})),camps:seed.camps,applied:[],pledges:[],requests:[]}));
+draw();
+</script></body></html>
